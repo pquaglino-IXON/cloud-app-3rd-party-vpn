@@ -1,0 +1,23 @@
+{
+  "main": "pct-3rd-party-vpn.min.js",
+  "version": "10",
+  "sheetSettings": {
+    "defaultCols": 4,
+    "defaultRows": 4,
+    "minCols": 2,
+    "minRows": 2
+  },
+  "cardSettings": {
+    "minHeight": 220,
+    "defaultHeight": 320
+  },
+  "inputs": [
+    {
+      "key": "baseUrl",
+      "type": "String",
+      "label": "Local service URL",
+      "placeholder": "http://localhost:8787",
+      "defaultValue": "http://localhost:8787"
+    }
+  ]
+}

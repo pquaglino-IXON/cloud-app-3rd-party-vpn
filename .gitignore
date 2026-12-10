@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output (cdk build / cdk deploy)
+dist/
+
+# Credentials: never commit
+.accesstoken
+*.accesstoken
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings (may record approved commands verbatim, tokens included)
+.claude/settings.local.json
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

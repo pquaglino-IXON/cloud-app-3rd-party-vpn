@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/@ixon-cdk/core/config/schema.json",
+  "prefix": "pct",
+  "components": {
+    "3rd-party-vpn": {
+      "runner": {
+        "build": {
+          "builder": "@ixon-cdk/svelte-builder:browser",
+          "input": "3rd-party-vpn.svelte"
+        },
+        "deploy": {
+          "company": "4809-4574-2117-6244-0981",
+          "template": "1QsXlxhVhyiF"
+        }
+      }
+    }
+  }
+}
