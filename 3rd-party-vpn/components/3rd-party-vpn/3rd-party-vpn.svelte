@@ -11,6 +11,8 @@
   const DEVICE_ID_PROPERTY = 'comVpnDeviceId';
   // Query parameter name agreed with the local service for POST /connect.
   const DEVICE_ID_PARAM = 'vpn_device_id';
+  // Field of the /status body naming the device the VPN is busy with.
+  const STATUS_DEVICE_ID_FIELD = 'vpnDeviceId';
 
   // Manifest inputs are read once at first render (they are not reactive).
   let baseUrl: string = $derived(String(context?.inputs?.baseUrl || DEFAULT_BASE_URL)
@@ -21,6 +23,8 @@
 
   let reachability = $state<Reachability>('unknown');
   let vpnState: string | null = $state(null);
+  // Device the local VPN is currently busy with, as reported by /status.
+  let statusDeviceId: string | null = $state(null);
   let rawStatus = $state('');
   let statusError = $state('');
   let lastUpdate: Date | null = $state(null);
@@ -100,6 +104,7 @@
         reachability = 'error';
         statusError = `HTTP ${status}`;
         vpnState = null;
+        statusDeviceId = null;
         return;
       }
       reachability = 'ok';
@@ -107,13 +112,16 @@
       try {
         const parsed = JSON.parse(body);
         vpnState = typeof parsed?.state === 'string' ? parsed.state : null;
+        statusDeviceId = parsed?.[STATUS_DEVICE_ID_FIELD] != null ? String(parsed[STATUS_DEVICE_ID_FIELD]) : null;
       } catch {
         vpnState = null;
+        statusDeviceId = null;
       }
     } catch (err) {
       reachability = 'error';
       statusError = describeError(err);
       vpnState = null;
+      statusDeviceId = null;
       rawStatus = '';
       lastUpdate = new Date();
     } finally {
@@ -181,11 +189,20 @@
 
 
   // Single toggle button: its action follows the state reported by /status.
-  let nextAction: 'connect' | 'disconnect' = $derived(
-    vpnState === 'connected' || vpnState === 'connecting' ? 'disconnect' : 'connect',
+  // The local VPN serves one device at a time. This component only reflects
+  // the VPN state when it is busy with *this* asset's device; otherwise, for
+  // this device, the VPN is simply disconnected.
+  let otherDeviceId: string | null = $derived(
+    vpnState && vpnState !== 'disconnected' && statusDeviceId !== vpnDeviceId ? (statusDeviceId ?? '(unknown)') : null,
   );
 
-  let transient = $derived(vpnState === 'connecting' || vpnState === 'disconnecting');
+  let ownState: string | null = $derived(otherDeviceId !== null ? 'disconnected' : vpnState);
+
+  let nextAction: 'connect' | 'disconnect' = $derived(
+    ownState === 'connected' || ownState === 'connecting' ? 'disconnect' : 'connect',
+  );
+
+  let transient = $derived(ownState === 'connecting' || ownState === 'disconnecting');
 
   let busy = $derived(transient || pendingAction !== null);
 
@@ -197,9 +214,9 @@
   );
 
   let buttonLabel = $derived(
-    pendingAction === 'connect' || vpnState === 'connecting'
+    pendingAction === 'connect' || ownState === 'connecting'
       ? 'Connecting…'
-      : pendingAction === 'disconnect' || vpnState === 'disconnecting'
+      : pendingAction === 'disconnect' || ownState === 'disconnecting'
         ? 'Disconnecting…'
         : nextAction === 'connect'
           ? 'Connect'
@@ -236,6 +253,10 @@
       No {DEVICE_ID_PROPERTY} on this asset
     {/if}
   </div>
+
+  {#if otherDeviceId !== null}
+    <div class="meta">VPN in use by another device: <strong>{otherDeviceId}</strong></div>
+  {/if}
 
   <div class="log-header">
     <label for="vpn-status">Status</label>

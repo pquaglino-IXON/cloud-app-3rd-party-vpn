@@ -9,6 +9,10 @@ Drives a VPN service running locally on the user's PC/Mac from an IXON portal pa
 - **Status** → `GET {baseUrl}/status` every second; the raw response is shown in the log, the
   `state` field (`connected` / `disconnected` / `connecting` / `disconnecting`) drives the button (label and colour).
 
+The local VPN serves one device at a time. The button follows `/status` only when its
+`vpnDeviceId` equals this asset's id; when the VPN is busy with another device the component
+shows "Connect" plus "VPN in use by another device", and Connect switches the VPN to this device.
+
 `baseUrl` is the manifest input "Local service URL", default `http://localhost:8787`.
 Requests have no body and no custom headers (no CORS preflight). Each times out after 3 s;
 polling never stacks requests. Errors (service not running, HTTP errors) are shown in red.
